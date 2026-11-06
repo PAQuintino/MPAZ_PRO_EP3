@@ -1,9 +1,0 @@
-<resources>
-    <style name="Theme.MPAZPro" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#1D9A8A</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#F5F8FC</item>
-        <item name="android:navigationBarColor">#F5F8FC</item>
-    </style>
-</resources>
