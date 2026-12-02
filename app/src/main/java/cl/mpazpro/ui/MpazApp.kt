@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+
 import cl.mpazpro.data.local.MpazDatabase
 import cl.mpazpro.data.repository.ResultRepository
 import cl.mpazpro.model.DemoContent
@@ -22,6 +23,7 @@ import cl.mpazpro.ui.screens.SubjectScreen
 import cl.mpazpro.viewmodel.AccessViewModel
 import cl.mpazpro.viewmodel.LearningViewModel
 import cl.mpazpro.viewmodel.LearningViewModelFactory
+import cl.mpazpro.viewmodel.UserRole
 
 @Composable
 fun MpazApp() {
@@ -46,6 +48,7 @@ fun MpazApp() {
         startDestination = Routes.HOME
     ) {
 
+        // Pantalla principal
         composable(Routes.HOME) {
             HomeScreen(
                 onSubject = { subject ->
@@ -57,6 +60,7 @@ fun MpazApp() {
             )
         }
 
+        // Acceso y registro
         composable(Routes.LOGIN) {
             AccessScreen(
                 vm = accessVm,
@@ -64,9 +68,22 @@ fun MpazApp() {
                     nav.popBackStack()
                 },
                 onContinue = {
+
                     accessVm.registerUser(
                         onSuccess = {
-                            nav.navigate(Routes.RESULTS) {
+
+                            // Identificar el rol seleccionado
+                            val destination = when (accessVm.state.value.role) {
+
+                                UserRole.STUDENT -> Routes.RESULTS
+
+                                UserRole.TEACHER -> "teacher_dashboard"
+
+                                UserRole.UTP -> "utp_dashboard"
+                            }
+
+                            // Navegar según el rol
+                            nav.navigate(destination) {
                                 popUpTo(Routes.LOGIN) {
                                     inclusive = true
                                 }
@@ -77,6 +94,33 @@ fun MpazApp() {
             )
         }
 
+        // Panel Docente
+        composable("teacher_dashboard") {
+            TeacherDashboardScreen(
+                onBack = {
+                    nav.navigate(Routes.HOME) {
+                        popUpTo("teacher_dashboard") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
+
+        // Panel UTP
+        composable("utp_dashboard") {
+            UtpDashboardScreen(
+                onBack = {
+                    nav.navigate(Routes.HOME) {
+                        popUpTo("utp_dashboard") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
+
+        // Asignaturas
         composable(
             Routes.SUBJECT,
             arguments = listOf(
@@ -105,6 +149,7 @@ fun MpazApp() {
             }
         }
 
+        // Actividades
         composable(
             Routes.LESSON,
             arguments = listOf(
@@ -137,6 +182,7 @@ fun MpazApp() {
             }
         }
 
+        // Resultados del estudiante
         composable(Routes.RESULTS) {
             ResultsScreen(
                 repository = repository,
