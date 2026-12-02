@@ -1,0 +1,84 @@
+﻿services:
+  mysql:
+    image: mysql:8.4
+    container_name: mpaz-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mpaz_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  users-service:
+    build:
+      context: ./users-service
+      dockerfile: Dockerfile
+    container_name: mpaz-users-service
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/mpaz_usuarios?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      DB_USER: root
+      DB_PASSWORD: root
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  contents-service:
+    build:
+      context: ./contents-service
+      dockerfile: Dockerfile
+    container_name: mpaz-contents-service
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/mpaz_contenidos?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      DB_USER: root
+      DB_PASSWORD: root
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  activities-service:
+    build:
+      context: ./activities-service
+      dockerfile: Dockerfile
+    container_name: mpaz-activities-service
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/mpaz_actividades?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      DB_USER: root
+      DB_PASSWORD: root
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  progress-service:
+    build:
+      context: ./progress-service
+      dockerfile: Dockerfile
+    container_name: mpaz-progress-service
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/mpaz_progresos?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+      DB_USER: root
+      DB_PASSWORD: root
+    ports:
+      - "8084:8084"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mpaz_mysql:
