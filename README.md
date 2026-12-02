@@ -12,7 +12,8 @@ La aplicación se basa en el caso de DSY1105 — Desarrollo de Aplicaciones Móv
 
 ## Integrantes
 
-- Pablo Quintino — desarrollo individual del proyecto.
+- Pablo Quintino.
+- Benjamin Molina. 
 
 ## Tecnologías utilizadas
 
